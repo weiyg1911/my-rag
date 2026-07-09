@@ -5,6 +5,8 @@ __pycache__/
 *$py.class
 
 .idea
+doc
+.DS_Store
 # C extensions
 *.so
 
