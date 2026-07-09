@@ -4,7 +4,7 @@ import copy
 from app.core.logger import logger
 
 
-class FileType(str, Enum):
+class EnterFileType(str, Enum):
     """用户上传的文件类型枚举"""
     PDF = "pdf"
     MARKDOWN = "markdown"
@@ -19,7 +19,7 @@ class ImportGraphState(TypedDict):
     task_id: str          # 任务唯一ID，用于追踪日志
 
     # --- 流程控制标记 ---
-    file_type: FileType       # 用户上传的文件类型（PDF 或 Markdown）
+    file_type: EnterFileType       # 用户上传的文件类型（PDF 或 Markdown）
 
     # --- 路径相关 ---
     local_dir: str        # 当前工作目录或输出目录
@@ -41,7 +41,7 @@ class ImportGraphState(TypedDict):
 # 定义图状态的默认初始值
 graph_default_state: ImportGraphState = {
     "task_id":"",
-    "file_type": FileType.UNKNOWN,
+    "file_type": EnterFileType.UNKNOWN,
     "local_dir": "",
     "local_file_path": "",
     "pdf_path": "",
