@@ -35,10 +35,10 @@ workflow.set_entry_point("node_entry")
 
 
 def route_enter_node(state: ImportGraphState) -> Literal["__end__", "node_pdf_to_md", "node_md_img"]:
-    file_type = state["file_type"]
-    if file_type == EnterFileType.MARKDOWN:
+    user_entry_file_type = state["user_entry_file_type"]
+    if user_entry_file_type == EnterFileType.MARKDOWN:
         return "node_md_img"
-    elif file_type == EnterFileType.PDF:
+    elif user_entry_file_type == EnterFileType.PDF:
         return "node_pdf_to_md"
     else:
         return "__end__"

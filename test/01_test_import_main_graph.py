@@ -5,7 +5,7 @@ from app.import_process.agent.state import create_default_state
 import sys
 from app.core.logger import logger
 
-state = create_default_state(task_id="001", local_file_path="xxx.pdf")
+state = create_default_state(task_id="001", user_input_file_str="xxx.pdf")
 
 result = kb_import_app.invoke(state)
 logger.info("执行结果",json.dumps(result, indent=4, ensure_ascii=False))

@@ -19,14 +19,18 @@ class ImportGraphState(TypedDict):
     task_id: str          # 任务唯一ID，用于追踪日志
 
     # --- 流程控制标记 ---
-    file_type: EnterFileType       # 用户上传的文件类型（PDF 或 Markdown）
+    user_entry_file_type: EnterFileType       # 用户上传的文件类型（PDF 或 Markdown）
 
     # --- 路径相关 ---
-    local_dir: str        # 当前工作目录或输出目录
-    local_file_path: str  # 原始输入文件路径
+    # local_dir: str # 当前工作目录或输出目录
+    # local_file_path: str  # 原始输入文件路径 
+    rag_output_dir: str        # 当前工作目录或输出目录
+    user_input_file_str: str  # 原始输入文件路径
+
+    running_file_path: str
     file_title: str       # 文件标题（文件名去后缀）
     # pdf_path: str         # PDF 文件路径 (如果输入是PDF)
-    md_path: str          # Markdown 文件路径 (转换后或直接输入的)
+    # md_path: str          # Markdown 文件路径 (转换后或直接输入的)
 
     # --- 内容数据 ---
     md_content: str       # Markdown 的全文内容
@@ -41,9 +45,9 @@ class ImportGraphState(TypedDict):
 # 定义图状态的默认初始值
 graph_default_state: ImportGraphState = {
     "task_id":"",
-    "file_type": EnterFileType.UNKNOWN,
-    "local_dir": "",
-    "local_file_path": "",
+    "user_entry_file_type": EnterFileType.UNKNOWN,
+    "rag_output_dir": "",
+    "user_input_file_str": "",
     "pdf_path": "",
     "md_path": "",
     "file_title": "",
@@ -61,7 +65,7 @@ def create_default_state(**overrides) -> ImportGraphState:
     Returns:
         新的状态实例
     Examples:
-        state = create_default_state(task_id="task_001", local_file_path="doc.pdf")
+        state = create_default_state(task_id="task_001", user_input_file_str="doc.pdf")
     """
 
     # 默认状态
@@ -82,5 +86,5 @@ if __name__ == "__main__":
     测试
     """
     # 创建默认状态
-    state = create_default_state(local_file_path="万用表RS-12的使用.pdf")
+    state = create_default_state(user_input_file_str="万用表RS-12的使用.pdf")
     logger.info(state)
