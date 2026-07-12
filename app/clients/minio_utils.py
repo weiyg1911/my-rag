@@ -43,7 +43,8 @@ def _set_bucket_policy(bucket_name: str) -> str:
         "Statement": [
             {
                 "Effect": "Allow",  # 策略效果：允许访问
-                "Principal": {"AWS": ["*"]},  # 授权对象：所有用户
+                "Principal": "*",
+                # "Principal": {"AWS": ["*"]},  # 授权对象：所有用户
                 "Action": ["s3:GetObject"],  # 授权操作：读取桶内对象
                 "Resource": [f"arn:aws:s3:::{bucket_name}/*"],  # 授权范围：桶内所有对象
             }
@@ -69,6 +70,7 @@ def _create_bucket_ready(client: Minio):
         logger.info(f"MinIO桶 {bucket_name} 已创建，并设置访问策略")
     else:
         # 桶已存在，仅打印日志，不重复操作
+        client.set_bucket_policy(bucket_name, _set_bucket_policy(bucket_name))
         logger.info(f"MinIO桶 {bucket_name} 已存在，无需重复创建")
 
 
