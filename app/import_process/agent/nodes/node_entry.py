@@ -32,7 +32,7 @@ def node_entry(state: ImportGraphState) -> ImportGraphState:
     user_input_file_path = Path(user_input_file_str)
 
     state["file_title"] = user_input_file_path.stem
-    state['running_file_path'] = user_input_file_str
+    state['running_file_path_str'] = user_input_file_str
 
     add_done_task(state["task_id"], "node_entry")
 

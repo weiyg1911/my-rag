@@ -24,10 +24,10 @@ class ImportGraphState(TypedDict):
     # --- 路径相关 ---
     # local_dir: str # 当前工作目录或输出目录
     # local_file_path: str  # 原始输入文件路径 
-    rag_output_dir: str        # 当前工作目录或输出目录
+    rag_output_dir_str: str        # 当前工作目录或输出目录
     user_input_file_str: str  # 原始输入文件路径
 
-    running_file_path: str
+    running_file_path_str: str
     file_title: str       # 文件标题（文件名去后缀）
     # pdf_path: str         # PDF 文件路径 (如果输入是PDF)
     # md_path: str          # Markdown 文件路径 (转换后或直接输入的)
@@ -46,7 +46,7 @@ class ImportGraphState(TypedDict):
 graph_default_state: ImportGraphState = {
     "task_id":"",
     "user_entry_file_type": EnterFileType.UNKNOWN,
-    "rag_output_dir": "",
+    "rag_output_dir_str": "",
     "user_input_file_str": "",
     "pdf_path": "",
     "md_path": "",
