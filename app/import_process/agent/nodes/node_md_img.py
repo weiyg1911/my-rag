@@ -133,7 +133,7 @@ def step_3_images_summary(image_dict: dict, state: ImportGraphState):
             ])
 
         summary = vm.invoke(input=[msg])
-        image_dict[name]["summary"] = summary
+        image_dict[name]["summary"] = summary.content
 
     return image_dict
 
