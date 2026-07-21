@@ -42,33 +42,33 @@ def step_2_split_by_title(state):
     md_content = state['md_content']
     file_title = state['file_title']
     lines = md_content.split('\n')
-    # key: title, parent_title, contents
+    # key: title, parent_title, content
     inner_chunks = []
     current_title = ''
-    current_contents_list = []
+    current_content_list = []
     is_in_code_block = False
     for line in lines:
         if line.startswith('```'):
             is_in_code_block = not is_in_code_block
-            current_contents_list.append(line)
+            current_content_list.append(line)
         elif is_title(line):
             #
-            if not current_title or len(current_contents_list) > 0:
+            if not current_title or len(current_content_list) > 0:
                 inner_chunks.append({
                     "title": current_title,
-                    "contents": '\n'.join(current_contents_list),
+                    "content": '\n'.join(current_content_list),
                     "file_title": file_title,
                 })
             current_title = line
-            current_contents_list = [line]
+            current_content_list = [line]
         else:
             #
-            current_contents_list.append(line)
+            current_content_list.append(line)
 
-    if not current_title or len(current_contents_list) > 0:
+    if not current_title or len(current_content_list) > 0:
         inner_chunks.append({
             "title": current_title,
-            "contents": '\n'.join(current_contents_list),
+            "content": '\n'.join(current_content_list),
             "file_title": file_title
         })
 
@@ -85,13 +85,13 @@ def step_3_refine_chunks(inner_chunks):
     # 进行切割
     final_chunks = []
     for inner_chunk in inner_chunks:
-        contents = inner_chunk["contents"]
-        if len(contents) > CHUNK_SIZE:
-            sub_chunks = spliter.split_text(contents)
+        content = inner_chunk["content"]
+        if len(content) > CHUNK_SIZE:
+            sub_chunks = spliter.split_text(content)
             title = inner_chunk["title"]
             for idx, sub_chunk in enumerate(sub_chunks):
                 final_chunks.append({
-                    "contents": f"{title}_{idx}: {sub_chunk}",
+                    "content": f"{title}_{idx}: {sub_chunk}",
                     "title": f"{title}_{idx}",
                     "parent_title": title,
                     "file_title": inner_chunk["file_title"],
@@ -99,7 +99,7 @@ def step_3_refine_chunks(inner_chunks):
                 })
         else:
             final_chunks.append({
-                "contents": title + contents,
+                "content": title + content,
                 "title": title,
                 "parent_title": title,
                 "file_title": inner_chunk["file_title"],
@@ -113,6 +113,7 @@ def step_4_save_chunks(final_chunks: list, state: ImportGraphState):
     new_md_path_obj = running_file_path.with_name(f"chunks.json")
     # 备份
     new_md_path_obj.write_text(json.dumps(final_chunks), encoding="utf-8")
+    state['chunks'] = final_chunks
 
 """
 1. **获取与清洗内容 (Step 1)**

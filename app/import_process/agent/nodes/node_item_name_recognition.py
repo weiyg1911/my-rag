@@ -34,8 +34,6 @@ SINGLE_CHUNK_CONTENT_MAX_LEN = 800
 # 大模型上下文总字符数上限：适配主流大模型输入限制，默认2500
 CONTEXT_TOTAL_MAX_CHARS = 10000
 
-ITEM_NAME_COLLECTION="yg_item_names"
-
 def step_1_check_content(state: ImportGraphState):
     chunks = state["chunks"]
     if not chunks:
@@ -57,8 +55,8 @@ def step_2_document_context(state: ImportGraphState):
 
     context_list = []
     for chunk in chunks_list:
-        contents = chunk['contents']
-        context_list.append(contents[0: SINGLE_CHUNK_CONTENT_MAX_LEN])
+        content = chunk['content']
+        context_list.append(content[0: SINGLE_CHUNK_CONTENT_MAX_LEN])
     context = '\n'.join(context_list)
     item_name_prompt = load_prompt('item_name_recognition', file_title=file_title, context=context)
     llm_client = get_llm_client(lm_config.llm_model)
@@ -68,7 +66,6 @@ def step_2_document_context(state: ImportGraphState):
         HumanMessage(content=item_name_prompt)
     ]
     # item_name = llm_client.invoke(input=msg)
-    logger.info("line 71")
     chains = llm_client | StrOutputParser()
     # 4. 调用并获取结果
     item_name = chains.invoke(msg)
@@ -78,7 +75,6 @@ def step_2_document_context(state: ImportGraphState):
     for chunk in chunks:
         chunk["item_name"] = item_name
 
-    logger.info("line 81")
 
     state['chunks'] = chunks
     state['item_name'] = item_name
@@ -117,7 +113,7 @@ def init_milvus():
     )
 
     client.create_collection(
-            collection_name=ITEM_NAME_COLLECTION,
+            collection_name=milvus_config.item_name_collection,
             schema=schema,
             index_params=index_params
         )
@@ -127,14 +123,13 @@ def init_milvus():
 
 def step_3_insert_milvus(state: ImportGraphState):
     client = get_milvus_client()
-    if not client.has_collection(ITEM_NAME_COLLECTION):
+    if not client.has_collection(milvus_config.item_name_collection):
         init_milvus()
     
 
     item_name = state["item_name"]
     file_title = state["file_title"]
-    client.delete(collection_name=ITEM_NAME_COLLECTION ,filter=f"item_name == '{item_name}'")
-    logger.info("140")
+    client.delete(collection_name=milvus_config.item_name_collection ,filter=f"item_name == '{item_name}'")
     result = generate_embeddings([item_name])
     # 当前文本对应的稠密向量
     dense_vector = result['dense'][0]
@@ -147,7 +142,7 @@ def step_3_insert_milvus(state: ImportGraphState):
             "sparse_vector":sparse_vector
         }
     ]
-    client.insert(collection_name=ITEM_NAME_COLLECTION , data=data)
+    client.insert(collection_name=milvus_config.item_name_collection , data=data)
 
 
 @node_log("node_item_name_recognition")
@@ -156,10 +151,8 @@ def node_item_name_recognition(state: ImportGraphState) -> ImportGraphState:
     add_running_task(state['task_id'],"node_item_name_recognition")
     step_1_check_content(state=state)
     step_2_document_context(state)
-    logger.info("line 161")
 
     step_3_insert_milvus(state)
-    logger.info("line 164")
 
     add_done_task(state['task_id'],"node_item_name_recognition")
     return state
@@ -187,15 +180,15 @@ def test_node_item_name_recognition():
             "chunks": [
                 {
                     "title": "产品简介",
-                    "contents": "华为Mate60 Pro是华为公司2023年发布的旗舰智能手机，搭载麒麟9000S芯片，支持卫星通话功能，屏幕尺寸6.82英寸，分辨率2700×1224。"
+                    "content": "华为Mate60 Pro是华为公司2023年发布的旗舰智能手机，搭载麒麟9000S芯片，支持卫星通话功能，屏幕尺寸6.82英寸，分辨率2700×1224。"
                 },
                 {
                     "title": "拍照功能",
-                    "contents": "华为Mate60 Pro后置5000万像素超光变摄像头+1200万像素超广角摄像头+4800万像素长焦摄像头，支持5倍光学变焦，100倍数字变焦。"
+                    "content": "华为Mate60 Pro后置5000万像素超光变摄像头+1200万像素超广角摄像头+4800万像素长焦摄像头，支持5倍光学变焦，100倍数字变焦。"
                 },
                 {
                     "title": "电池参数",
-                    "contents": "电池容量5000mAh，支持88W有线超级快充，50W无线超级快充，反向无线充电功能。"
+                    "content": "电池容量5000mAh，支持88W有线超级快充，50W无线超级快充，反向无线充电功能。"
                 }
             ]
         })
@@ -212,7 +205,8 @@ def test_node_item_name_recognition():
 
         # 4. 验证Milvus存储（可选）
         milvus_client = get_milvus_client()
-        collection_name = ITEM_NAME_COLLECTION
+        collection_name = milvus_config.item_name_collection
+        logger.info(f"collection_name: {collection_name}")
         if milvus_client and collection_name:
             milvus_client.load_collection(collection_name)
             # 检索测试结果
