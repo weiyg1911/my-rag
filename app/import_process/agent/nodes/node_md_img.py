@@ -183,7 +183,7 @@ def node_md_img(state: ImportGraphState) -> ImportGraphState:
     # step_5 将md_content 在本地做备份
     step_5_save_new_md_content(new_md_content, state)
 
-    pass
+    return state
 
 if __name__ == "__main__":
     from dotenv import load_dotenv
